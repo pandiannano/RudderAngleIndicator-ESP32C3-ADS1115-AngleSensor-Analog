@@ -9,6 +9,7 @@ an **MR1108** gauge stepper as the analog rudder meter, and lets you calibrate
 everything over the serial port.
 
 Sketch: [`RudderAngleIndicator/RudderAngleIndicator.ino`](RudderAngleIndicator/RudderAngleIndicator.ino)
+(plus [`Types.h`](RudderAngleIndicator/Types.h) in the same folder: keep both files together).
 
 No extra libraries are needed. The ADS1115 is driven directly with `Wire`.
 Settings are stored in flash (NVS, `Preferences`).

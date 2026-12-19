@@ -54,6 +54,7 @@
 #include <Preferences.h>
 #include "esp_timer.h"
 #include "driver/gpio.h"
+#include "Types.h"
 
 // ============================================================================
 //  USER CONFIGURATION (compile-time)
@@ -432,8 +433,6 @@ static float stepToDeg(int32_t s) { return (float)s / MOTOR_STEPS_PER_DEG; }
 // ============================================================================
 //  MEASUREMENT STATE
 // ============================================================================
-enum OilState : uint8_t { OIL_NORMAL, OIL_SHORT, OIL_OPEN, OIL_RANGE_LOW, OIL_RANGE_HIGH, OIL_UNKNOWN };
-
 static const char *oilStateText(OilState s) {
   switch (s) {
     case OIL_NORMAL:     return "NORMAL";
@@ -467,7 +466,6 @@ static bool vddRefFault = false, gndRefFault = false;
 static bool vddWarn = false;
 
 // Operating modes
-enum Mode : uint8_t { MODE_AUTO, MODE_TEST, MODE_SWEEP };
 static Mode mode = MODE_AUTO;
 static int sweepStage = 0;
 
