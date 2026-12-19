@@ -28,7 +28,8 @@ Settings are stored in flash (NVS, `Preferences`).
 | MR1108 pin 2 + pin 3    | GPIO1 (pins 2 and 3 shorted)                    |
 | MR1108 pin 4            | GPIO2                                           |
 
-The motor is driven with the 6-state, 3-wire sequence (the same sequence as the
+The motor is driven with the 6-state, 3-wire half-step sequence from the MR11xx
+datasheet ("Half-stepping Mode of Operation"; the same sequence as the
 Switec X25/X27 partial-step drive with pins 2 and 3 tied). That gives 3 steps per
 degree, 945 steps for 315°. GPIO drive strength is set to maximum.
 
@@ -171,6 +172,12 @@ RUDDER  +12.3 deg (1.7627 V) | NEEDLE 192.3 deg | OIL LEVEL  7/13 ( 50%) 0.5514 
 * **Strapping pins:** GPIO2, GPIO8 and GPIO9 are ESP32-C3 strapping pins. The I2C
   pull-ups on GPIO8/9 are fine. If the board does not boot with the motor
   connected, check the level on GPIO2 at reset.
+* **Motor speed at 3.3 V:** the MR1108 datasheet rates the motor at 5 V (coil
+  280–310 Ω, start-stop 200 Hz, max 600 Hz full step). At 3.3 V the coil current
+  is about 11 mA and torque is lower. So homing runs at 2000 µs per half step,
+  below the start-stop rate, and top speed is limited to 800 µs per half step
+  (about 417°/s). If the needle loses steps with a heavy pointer, raise the
+  periods in `ACCEL_TABLE`. Gear play is 0.5–1° (datasheet).
 * **Coil current:** the MR1108 is driven directly from the GPIOs at maximum drive
   strength, as is usual for X27-type gauge motors. Optional clamp diodes on the
   motor pins protect against back-EMF.

@@ -85,17 +85,22 @@ static const float   MOTOR_RANGE_DEG     = 315.0f;
 static const int     MOTOR_STEPS_PER_DEG = 3;                       // 1/3 deg per step
 static const int32_t MOTOR_MAX_STEP      = 945;                     // 315 * 3
 static const int32_t MOTOR_HOME_STEPS    = MOTOR_MAX_STEP + 60;     // overdrive into stop
-static const uint32_t MOTOR_HOME_US      = 1500;                    // homing step period
+// Homing runs at a constant rate with no ramp, so it must stay below the
+// datasheet start-stop frequency (200 Hz full step = 600 half-steps/s = 1667 us).
+static const uint32_t MOTOR_HOME_US      = 2000;                    // homing step period
 static const uint32_t MOTOR_IDLE_US      = 2000;                    // poll period when idle
 
 // Acceleration profile: { velocity (steps), step period (us) }
 // Below the first velocity the first period is used.
+// MR1108 datasheet (rated at 5 V): start-stop 200 Hz full step (1667 us per
+// half step), max 600 Hz full step (556 us per half step). The coils run at
+// 3.3 V here (less torque), so the top speed is kept at 800 us (~417 deg/s).
 static const uint16_t ACCEL_TABLE[][2] = {
   {  20, 3000 },
   {  50, 1500 },
   { 100, 1000 },
-  { 150,  800 },
-  { 300,  600 },
+  { 150,  900 },
+  { 300,  800 },
 };
 static const int ACCEL_ROWS = sizeof(ACCEL_TABLE) / sizeof(ACCEL_TABLE[0]);
 static const int MOTOR_MAX_VEL = 300;
@@ -294,8 +299,9 @@ static bool adsReadVolts(uint8_t ch, float &volts) {
 //  MR1108 STEPPER DRIVER  (runs from an esp_timer, independent of loop())
 // ============================================================================
 //
-// 3-wire, 6-state sequence (pin1, pin2+3, pin4). Identical to the standard
-// Switec X25/X27 partial-step sequence with pins 2 and 3 tied together.
+// 3-wire, 6-state half-step sequence (pin1, pin2+3, pin4), as in the MR11xx
+// datasheet "Half-stepping Mode of Operation" bit map (one state = 60 deg on
+// the rotor = 1/3 deg on the pointer). Same as Switec X25/X27 partial steps.
 static const uint8_t MOTOR_SEQ[6][3] = {
   {1, 0, 0},
   {1, 0, 1},
