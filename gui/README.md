@@ -46,8 +46,9 @@ Tkinter must be installed: it comes with Python on Windows, and is `python3-tk` 
 
 The GitHub Actions workflow [`build-gui.yml`](../.github/workflows/build-gui.yml)
 builds `RAI-Config.exe` with PyInstaller on Windows and checks that it starts
-(`--selftest`). Download it from the workflow run's **Artifacts**. To build it
-yourself on Windows:
+(`--selftest`). Download it from the workflow run's **Artifacts**. When a
+GitHub Release is published, the same workflow attaches `RAI-Config.exe` to it.
+To build it yourself on Windows:
 
 ```
 pip install -r requirements.txt pyinstaller
