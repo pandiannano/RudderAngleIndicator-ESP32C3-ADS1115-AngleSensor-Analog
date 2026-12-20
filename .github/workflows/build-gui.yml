@@ -1,0 +1,50 @@
+name: Build configuration GUI (Windows .exe)
+
+on:
+  push:
+    paths:
+      - "gui/**"
+      - ".github/workflows/build-gui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r gui/requirements.txt pyinstaller
+
+      - name: Build single-file .exe
+        run: >
+          pyinstaller --noconfirm --clean --onefile --windowed
+          --name RAI-Config
+          --icon gui/rai_icon.ico
+          --add-data "gui/rai_icon.ico;."
+          gui/rai_config.py
+
+      - name: Self-test (start the .exe, open the window, close it)
+        shell: pwsh
+        run: |
+          Remove-Item selftest_ok.txt -ErrorAction SilentlyContinue
+          $p = Start-Process -FilePath "dist\RAI-Config.exe" -ArgumentList "--selftest" -PassThru -WorkingDirectory $PWD
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "RAI-Config.exe did not exit within 90 s" }
+          if (-not (Test-Path selftest_ok.txt)) { throw "RAI-Config.exe started but did not write selftest_ok.txt" }
+          Get-Content selftest_ok.txt
+          Get-Item dist\RAI-Config.exe | Format-List Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RAI-Config-windows
+          path: dist/RAI-Config.exe
+          if-no-files-found: error
